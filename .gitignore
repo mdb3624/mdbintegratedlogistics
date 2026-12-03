@@ -10,3 +10,6 @@ projects/
 .claude/worktrees/
 references/voice-samples/
 .obsidian/
+
+# Personal data, never commit (junctions to private repos)
+personal/

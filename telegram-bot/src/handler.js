@@ -2,6 +2,7 @@ const { findUser, toolArgs } = require('./users');
 const { chunkMessage } = require('./chunkMessage');
 
 const EMPTY_REPLY = '(Claude returned an empty response.)';
+const SESSION_IN_USE = /already in use/i;
 
 function createHandler({ bot, users, sessions, enqueue, runClaude, log = console.error }) {
   async function send(chatId, text) {
@@ -31,8 +32,11 @@ function createHandler({ bot, users, sessions, enqueue, runClaude, log = console
     } catch (err) {
       // A timeout says nothing about the session; keep the conversation and
       // don't double the wait with a retry.
-      if (!session.resume || err.code === 'CLAUDE_TIMEOUT') throw err;
-      // Stale or missing session: start fresh and retry once.
+      if (err.code === 'CLAUDE_TIMEOUT') throw err;
+      // A first run that failed after claude created the session leaves it
+      // unmarked, so the next --session-id is rejected as already in use.
+      if (!session.resume && !SESSION_IN_USE.test(err.message)) throw err;
+      // Stale, missing or half-started session: start fresh and retry once.
       sessions.reset(userId);
       session = sessions.get(userId);
       reply = await run(session);

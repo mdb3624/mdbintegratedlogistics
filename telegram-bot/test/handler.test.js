@@ -163,6 +163,34 @@ test('a stale resumed session is reset and retried once with a fresh id', async 
   assert.equal(sent.at(-1).text, 'ok');
 });
 
+test('a first run that left the session half-started is reset and retried once', async () => {
+  let attempt = 0;
+  const { handler, calls, sent } = setup({
+    runClaude: async () => {
+      attempt += 1;
+      if (attempt === 1) throw new Error('Session ID abc is already in use.');
+      return 'ok';
+    },
+  });
+  await handler(msg(MIKE, 'one'));
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].resume, false);
+  assert.equal(calls[1].resume, false);
+  assert.notEqual(calls[1].sessionId, calls[0].sessionId);
+  assert.equal(sent.at(-1).text, 'ok');
+});
+
+test('a non-session error on a first run is not retried', async () => {
+  const { handler, calls, sent } = setup({
+    runClaude: async () => {
+      throw new Error('boom');
+    },
+  });
+  await handler(msg(MIKE, 'one'));
+  assert.equal(calls.length, 1);
+  assert.match(sent.at(-1).text, /Error: boom/);
+});
+
 test('a claude timeout keeps the session and is not retried', async () => {
   let attempt = 0;
   const { handler, calls, sent, sessions } = setup({

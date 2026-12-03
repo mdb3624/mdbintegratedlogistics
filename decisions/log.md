@@ -77,3 +77,54 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Open:** Decide whether to schedule `weekly-content-check`. Wire `/content-pipeline` Step 4 to the agents. Reference guides for Gmail, Calendar, Drive still missing.
 
 **Owner:** Mike
+
+## 2026-10-26 — Be named in Salma Saad's book
+
+**Decision:** Agree to be named ("Mike Barnes, a software consultant who built a product entirely with AI agents") in Salma Saad's book on how teams decide whether AI-written software is ready to ship. Recording of the Oct 7 interview approved.
+
+**Why:**
+- My method is already public on LinkedIn, so anonymity would not hold.
+- Naming me builds credibility for the roles-and-gates approach.
+
+**Alternatives considered:** Anonymous attribution ("a software consultant who built a product entirely with AI agents").
+
+**Open:** She sends the final wording in context before print. I approve or edit it then. Both quotes confirmed as written, with one fix: the coder runs only tests for changed code, the reviewer runs the full suite.
+
+**Owner:** Mike
+
+## 2026-10-27 — Build /sprint-run to move EAM stories through the SDLC
+
+**Decision:** Build `/sprint-run`, an AI-assisted skill that plans a sprint, drafts stories through the BA role, and advances stories through the project's role gates. Lives in this repo at `.claude/skills/sprint-run/` with one adapter per project. EAM adapter first, FreightClub second.
+
+**Why:**
+- Constraint: Danny has been slow on specs, so Mike is the spec bottleneck and also hand-routes every SDLC phase, one story at a time.
+- EAD: not eliminable (specs drive the build), delegation already tried. Automate.
+- 60/30/10: ~60% deterministic (read story map, dependency order, Definition of Ready, gate log rows), ~30% AI (role work, gap and ambiguity review, market check), ~10% manual (Gate 1, Tier A, CHG decisions, REVIEWER fails).
+- Skill lives in the AIOS repo so the EAM repo (shared with Danny) stays untouched and projects stay separate.
+
+**Process map:**
+- Trigger: `/sprint-run <project> status|plan|draft|next`.
+- Data: Story_Map, Sprint_Log, backlog, gate_log.csv, role files, DoR/DoD.
+- Transform: dependency order, DoR check, role work per gate.
+- Decisions: hard stops at Gate 1, Tier A, CHG-###, REVIEWER fail, irreversible actions.
+- Destination: story files, gate log, sprint backlog proposal. LIBRARIAN-owned files only via the LIBRARIAN step.
+
+**Autonomy:** L2 to start (Bike Method Phase 1, one step per "go"). L3 only after a clean sprint. L4 not used: Gate 1 and Tier A are never delegated.
+
+**KPI:** Bucket: less cost (Mike's hours). Metrics: manual handoffs per story (target: Gate 1 and Tier A only) and stories reaching DONE per sprint, both from `gate_log.csv` and Story_Map. Baseline: Sprint 01.
+
+**Alternatives considered:** Review-only skill for gap and ambiguity analysis (folded in as a pre-Gate-1 step instead). Putting the skill in the EAM repo (rejected: shared with Danny, not reusable). Sub-agent for the whole sprint (rejected: too much autonomy for a first build).
+
+**Open:** Prove on Sprint 01 first, then add the FreightClub adapter after checking it has a story map, sprint log and gate log in a compatible shape. Market and competitor check (Pass B) is described but not yet automated.
+
+**Owner:** Mike
+
+## 2026-11-06: EAM visual gate staleness (option B)
+
+**Decision:** Fix the Visual Evidence Gate instead of re-capturing old stories. File an INF so a story's evidence goes stale only when files that story touches change, not on any `frontend/src` commit.
+
+**Why:** US-002 added a nav item, which staled US-001's DONE evidence. Re-capturing old stories (option A) repeats for every future UI story.
+
+**Consequence:** US-002 cannot merge with a green Visual Evidence Gate until the INF lands, or Mike accepts a one-off US-001 re-capture. INF is Tier A (harness edit), owner approves the design.
+
+**Owner:** Mike

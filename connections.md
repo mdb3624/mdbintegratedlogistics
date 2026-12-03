@@ -17,3 +17,5 @@ Registry of every system your AIOS can reach. Filled by `/onboard` from Q4-Q7 an
 When you wire a new tool, also save `references/{tool}-api.md` capturing endpoints, auth flow, and common queries — researched-once-saved-forever.
 
 **2026-10-01:** Verified in a fresh session. Gmail (`search_threads`) and Google Calendar (`list_events`) both returned live data for mdb3624@gmail.com. Google Drive (`list_recent_files`) also verified, returned live files. Connectors expose write tools (send, reply, delete, create/update event), so confirm before any outbound action.
+
+**Personal vault (not a business domain):** `myhealth` Obsidian vault lives at `C:\projects\myhealth` (own private repo `mdb3624/myhealth`). Reachable here via junction `personal/myhealth` (gitignored). Never copy its contents into this repo. Launch Claude with `--add-dir C:\projects\myhealth` to work in both.
